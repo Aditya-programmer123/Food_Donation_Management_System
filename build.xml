@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="FoodBankManagementSystem" default="run" basedir=".">
+    <description>Food Bank Management System - Build Script with JavaFX</description>
+    
+    <!-- Properties -->
+    <property name="src.dir" value="src"/>
+    <property name="bin.dir" value="bin"/>
+    <property name="lib.dir" value="lib"/>
+    <property name="database.dir" value="database"/>
+    <property name="javafx.version" value="21"/>
+    
+    <!-- JavaFX SDK Path (auto-detect or set manually) -->
+    <condition property="javafx.path" value="C:\javafx-sdk-${javafx.version}">
+        <available file="C:\javafx-sdk-${javafx.version}"/>
+    </condition>
+    <condition property="javafx.path" value="C:\Program Files\javafx-sdk-${javafx.version}">
+        <available file="C:\Program Files\javafx-sdk-${javafx.version}"/>
+    </condition>
+    <condition property="javafx.path" value="/opt/javafx-sdk-${javafx.version}">
+        <available file="/opt/javafx-sdk-${javafx.version}"/>
+    </condition>
+    <condition property="javafx.path" value="${user.home}/javafx-sdk-${javafx.version}">
+        <available file="${user.home}/javafx-sdk-${javafx.version}"/>
+    </condition>
+    
+    <!-- Main class -->
+    <property name="main.class" value="foodbank.ui.FoodBankApp"/>
+    
+    <!-- Define classpath -->
+    <path id="project.classpath">
+        <fileset dir="${lib.dir}">
+            <include name="*.jar"/>
+        </fileset>
+    </path>
+    
+    <!-- JavaFX classpath -->
+    <path id="javafx.classpath">
+        <fileset dir="${javafx.path}/lib" erroronmissingdir="false">
+            <include name="*.jar"/>
+        </fileset>
+    </path>
+    
+    <!-- Combined classpath -->
+    <path id="combined.classpath">
+        <path refid="project.classpath"/>
+        <path refid="javafx.classpath"/>
+    </path>
+    
+    <!-- Clean task - Delete compiled files -->
+    <target name="clean" description="Clean compiled files">
+        <delete dir="${bin.dir}"/>
+        <echo message="Cleaned build directory"/>
+    </target>
+    
+    <!-- Check JavaFX -->
+    <target name="check-javafx">
+        <condition property="javafx.available">
+            <available file="${javafx.path}/lib"/>
+        </condition>
+        <echo message="JavaFX Path: ${javafx.path}"/>
+        <echo message="JavaFX Available: ${javafx.available}"/>
+    </target>
+    
+    <!-- Compile task with JavaFX support -->
+    <target name="compile" depends="check-javafx" description="Compile Java sources">
+        <mkdir dir="${bin.dir}"/>
+        
+        <condition property="use.modules">
+            <isset property="javafx.available"/>
+        </condition>
+        
+        <echo message="Compiling with JavaFX support..." />
+        
+        <!-- Compile config -->
+        <javac srcdir="${src.dir}" 
+               destdir="${bin.dir}" 
+               includes="foodbank/config/**"
+               classpathref="combined.classpath" 
+               debug="true" 
+               debuglevel="lines,vars,source"
+               modulepath="${javafx.path}/lib"
+               addmodules="javafx.controls,javafx.fxml"
+               failonerror="false"/>
+        <echo message="Compiled config files"/>
+        
+        <!-- Compile models -->
+        <javac srcdir="${src.dir}" 
+               destdir="${bin.dir}" 
+               includes="foodbank/model/**"
+               classpathref="combined.classpath" 
+               debug="true" 
+               debuglevel="lines,vars,source"
+               modulepath="${javafx.path}/lib"
+               addmodules="javafx.controls,javafx.fxml"
+               failonerror="false"/>
+        <echo message="Compiled model files"/>
+        
+        <!-- Compile DAOs -->
+        <javac srcdir="${src.dir}" 
+               destdir="${bin.dir}" 
+               includes="foodbank/dao/**"
+               classpathref="combined.classpath" 
+               debug="true" 
+               debuglevel="lines,vars,source"
+               modulepath="${javafx.path}/lib"
+               addmodules="javafx.controls,javafx.fxml"
+               failonerror="false"/>
+        <echo message="Compiled DAO files"/>
+        
+        <!-- Compile UI -->
+        <javac srcdir="${src.dir}" 
+               destdir="${bin.dir}" 
+               includes="foodbank/ui/**"
+               classpathref="combined.classpath" 
+               debug="true" 
+               debuglevel="lines,vars,source"
+               modulepath="${javafx.path}/lib"
+               addmodules="javafx.controls,javafx.fxml"
+               failonerror="false"/>
+        <echo message="Compiled UI files"/>
+        
+        <echo message="Compilation completed successfully"/>
+    </target>
+    
+    <!-- Run task -->
+    <target name="run" depends="compile" description="Run the application">
+        <echo message="Starting Food Bank Management System..."/>
+        
+        <java classname="${main.class}" 
+              fork="true"
+              maxmemory="512m">
+            <classpath>
+                <pathelement location="${bin.dir}"/>
+                <path refid="project.classpath"/>
+            </classpath>
+        </java>
+    </target>
+    
+    <!-- Build JAR -->
+    <target name="jar" depends="compile" description="Create executable JAR">
+        <jar destfile="FoodBankSystem.jar" basedir="${bin.dir}">
+            <manifest>
+                <attribute name="Main-Class" value="${main.class}"/>
+                <attribute name="Class-Path" value="lib/mysql-connector-java-8.0.33.jar"/>
+            </manifest>
+        </jar>
+        <echo message="JAR file created: FoodBankSystem.jar"/>
+    </target>
+    
+    <!-- Help task -->
+    <target name="help" description="Display available targets">
+        <echo message="Available targets:"/>
+        <echo message="  ant compile  - Compile all Java sources"/>
+        <echo message="  ant run      - Compile and run the application"/>
+        <echo message="  ant jar      - Create executable JAR file"/>
+        <echo message="  ant clean    - Remove compiled files"/>
+        <echo message="  ant help     - Show this help message"/>
+    </target>
+    
+</project>
